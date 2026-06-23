@@ -1,0 +1,34 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Fetch Cargo dependencies for the project.
+    command: |
+      cargo fetch
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Compile the Axum server.
+    command: |
+      cargo build
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+services:
+  server:
+    name: Axum Server
+    description: Run the Axum web server.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 3000 --dont-wait --admission creator_only --name "Axum Server"
+        cargo run
+      ready: |
+        curl -sf http://localhost:3000/healthz
