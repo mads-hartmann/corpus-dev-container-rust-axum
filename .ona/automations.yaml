@@ -1,9 +1,8 @@
 tasks:
-  installDeps:
+  install-dependencies:
     name: Install dependencies
-    description: Fetch Cargo dependencies for the project.
-    command: |
-      cargo fetch
+    description: Fetch the Rust dependencies for the project.
+    command: cargo fetch
     triggeredBy:
       - manual
       - postDevcontainerStart
@@ -11,24 +10,22 @@ tasks:
 
   build:
     name: Build
-    description: Compile the Axum server.
-    command: |
-      cargo build
+    description: Compile the Axum application.
+    command: cargo build
     triggeredBy:
       - manual
     dependsOn:
-      - installDeps
+      - install-dependencies
 
 services:
-  server:
+  axum-server:
     name: Axum Server
-    description: Run the Axum web server.
+    description: Run the Axum development server.
     triggeredBy:
       - manual
       - postEnvironmentStart
     commands:
       start: |
-        ona environment port open 3000 --dont-wait --admission creator_only --name "Axum Server"
+        ona environment port open 3000 --admission creator_only --name "Axum Server"
         cargo run
-      ready: |
-        curl -sf http://localhost:3000/healthz
+      ready: curl -fsS http://localhost:3000/healthz
