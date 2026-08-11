@@ -1,0 +1,11 @@
+{
+	"name": "Rust Axum",
+	"image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
+	"forwardPorts": [3000],
+	"portsAttributes": {
+		"3000": {
+			"label": "Axum server",
+			"onAutoForward": "notify"
+		}
+	}
+}
