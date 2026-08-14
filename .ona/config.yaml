@@ -1,0 +1,28 @@
+tasks:
+  install_dependencies:
+    name: Install dependencies
+    command: cargo fetch
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+  build:
+    name: Build
+    command: cargo build
+    dependsOn:
+      - install_dependencies
+    triggeredBy:
+      - manual
+
+services:
+  axum:
+    name: Axum app
+    description: Rust Axum development server
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "Axum app"
+        PORT=3000 cargo run
+      ready: curl -fsS http://localhost:3000/healthz
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
